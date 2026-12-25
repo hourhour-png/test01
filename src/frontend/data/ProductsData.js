@@ -2,9 +2,9 @@
 import laptop01 from "./image/laptop01.png"
 import laptop02 from "./image/laptop02.png"
 import laptop03 from "./image/laptop03.png"
-//desktop//
-import Desktop01 from "./image/Desktop01.png";
-import Desktop02 from "./image/Desktop02.png";
+// desktop //
+import Desktop01 from "./image/desktop01.png";
+import Desktop02 from "./image/desktop02.png";
 //laptop//
 import lepgaming01 from "./image/lepgaming01.png";
 import lepgaming02 from "./image/lepgaming02.png";
