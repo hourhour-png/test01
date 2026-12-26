@@ -11,51 +11,68 @@ import AboutUs from "./frontend/FD/AboutUs.jsx";
 import ProductDetail from "./frontend/FD/ProductDetail.jsx";
 import Cart from "./frontend/FD/Cart.jsx";
 
+// NEW: Invoice
+import Invoice from "./frontend/FD/Invoice.jsx";
+
 export default function App() {
-    return (
-        <div>
+  return (
+    <div>
+      {/* NAVBAR */}
+      <Navbar />
 
-            {/* NAVBAR */}
-            <Navbar />
+      {/* PAGES */}
+      <Routes>
 
-            {/* PAGES */}
-            <Routes>
+        {/* HOME */}
+        <Route path="/" element={<Home />} />
 
-                {/* HOME */}
-                <Route path="/" element={<Home />} />
+        {/* ABOUT US */}
+        <Route path="/about" element={<AboutUs />} />
 
-                {/* ABOUT US */}
-                <Route path="/about" element={<AboutUs />} />
+        {/* PRODUCTS */}
+        <Route path="/products" element={<Products />} />
 
-                {/* PRODUCTS */}
-                <Route path="/products" element={<Products />} />
+        {/* PRODUCT DETAIL */}
+        <Route
+          path="/product/:id"
+          element={<ProductDetail />}
+        />
 
-                {/* PRODUCT DETAIL */}
-                <Route path="/product/:id" element={<ProductDetail />} />
+        {/* CART */}
+        <Route path="/cart" element={<Cart />} />
 
-                {/* CART */}
-                <Route path="/cart" element={<Cart />} />
+        {/* INVOICE */}
+        <Route path="/invoice" element={<Invoice />} />
 
-                {/* CONTACT */}
-                <Route path="/contact" element={null} />
+        {/* CONTACT */}
+        <Route path="/contact" element={null} />
 
-                {/* LOGIN */}
-                <Route
-                    path="/login"
-                    element={<Auth key="login" initialMode="login" />}
-                />
+        {/* LOGIN */}
+        <Route
+          path="/login"
+          element={
+            <Auth
+              key="login"
+              initialMode="login"
+            />
+          }
+        />
 
-                {/* REGISTER */}
-                <Route
-                    path="/register"
-                    element={<Auth key="register" initialMode="register" />}
-                />
+        {/* REGISTER */}
+        <Route
+          path="/register"
+          element={
+            <Auth
+              key="register"
+              initialMode="register"
+            />
+          }
+        />
 
-            </Routes>
+      </Routes>
 
-            {/* FOOTER */}
-            <Footer />
-
-        </div>
-    );
+      {/* FOOTER */}
+      <Footer />
+    </div>
+  );
 }

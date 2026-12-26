@@ -11,53 +11,85 @@ const navLinks = [
   { name: "Contact", path: "/contact" },
 ];
 
-const Navbar = () => {
+function Navbar() {
   const [profileOpen, setProfileOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
   const [cartCount, setCartCount] = useState(0);
   const [categoriesOpen, setCategoriesOpen] = useState(false);
 
-  const categoriesRef = useRef(null); // សម្រាប់ click outside
   const location = useLocation();
   const navigate = useNavigate();
+  const categoriesRef = useRef(null);
 
-  const categories = [...new Set(products.map((product) => product.category))];
+  // Get Categories
+  const categories = [
+    ...new Set(products.map((product) => product.category)),
+  ].filter(Boolean);
 
-  // ===== CART COUNT =====
+  // ============================
+  // UPDATE SHOPPING BAG COUNT
+  // ============================
   useEffect(() => {
     const updateCartCount = () => {
-      const cart = JSON.parse(localStorage.getItem("electronic_cart") || "[]");
-      setCartCount(cart.reduce((sum, item) => sum + Number(item.quantity || 0), 0));
+      const cart = JSON.parse(
+        localStorage.getItem("electronic_cart") || "[]"
+      );
+
+      const total = cart.reduce(
+        (sum, item) => sum + Number(item.quantity || 0),
+        0
+      );
+
+      setCartCount(total);
     };
 
+    // First Load
     updateCartCount();
+
+    // Listen For Cart Changes
     window.addEventListener("cartUpdated", updateCartCount);
-    return () => window.removeEventListener("cartUpdated", updateCartCount);
+
+    // Cleanup
+    return () => {
+      window.removeEventListener("cartUpdated", updateCartCount);
+    };
   }, []);
 
-  // ===== CLICK OUTSIDE TO CLOSE CATEGORIES =====
+  // ============================
+  // CLOSE CATEGORY WHEN CLICK OUTSIDE
+  // ============================
   useEffect(() => {
     const handleClickOutside = (event) => {
-      if (categoriesRef.current && !categoriesRef.current.contains(event.target)) {
+      if (
+        categoriesRef.current &&
+        !categoriesRef.current.contains(event.target)
+      ) {
         setCategoriesOpen(false);
       }
     };
 
     document.addEventListener("mousedown", handleClickOutside);
     document.addEventListener("touchstart", handleClickOutside);
+
     return () => {
       document.removeEventListener("mousedown", handleClickOutside);
       document.removeEventListener("touchstart", handleClickOutside);
     };
   }, []);
 
+  // ============================
+  // CLOSE ALL MENUS
+  // ============================
   const closeAllMenus = () => {
-    setMenuOpen(false);
-    setCategoriesOpen(false);
     setProfileOpen(false);
+    setCategoriesOpen(false);
+    setMenuOpen(false);
   };
 
+  // ============================
+  // SEARCH
+  // ============================
   const handleSearch = (e) => {
     e.preventDefault();
     if (!search.trim()) return;
@@ -74,28 +106,31 @@ const Navbar = () => {
           <img src={logo} alt="ElectroShop Logo" />
           <div className="logo-text">
             <h2>
-              ELEC<span>TRO</span> STORE
+              Electro<span>STORE</span>
             </h2>
             <small>POWER YOUR DIGITAL WORLD</small>
           </div>
         </div>
       </Link>
 
-      {/* NAVIGATION */}
-      <div className={`navbar-links ${menuOpen ? "active" : ""}`}>
+      {/* NAVIGATION LINKS */}
+      <ul className={`navbar-links ${menuOpen ? "active" : ""}`}>
         {navLinks.map((link) => (
-          <Link
-            key={link.path}
-            to={link.path}
-            className={location.pathname === link.path ? "active-link" : ""}
-            onClick={closeAllMenus}
-          >
-            {link.name}
-          </Link>
+          <li key={link.path}>
+            <Link
+              to={link.path}
+              className={
+                location.pathname === link.path ? "active-link" : ""
+              }
+              onClick={closeAllMenus}
+            >
+              {link.name}
+            </Link>
+          </li>
         ))}
 
         {/* CATEGORIES */}
-        <div className="nav-categories" ref={categoriesRef}>
+        <li className="nav-categories" ref={categoriesRef}>
           <button
             type="button"
             className={`categories-btn ${categoriesOpen ? "active" : ""}`}
@@ -103,7 +138,7 @@ const Navbar = () => {
             aria-expanded={categoriesOpen}
           >
             Categories
-            <span className={`arrow ${categoriesOpen ? "open" : ""}`}>▾</span>
+            <span className={`arrow ${categoriesOpen ? "open" : ""}`}>▼</span>
           </button>
 
           {categoriesOpen && (
@@ -117,20 +152,25 @@ const Navbar = () => {
                   {category}
                 </Link>
               ))}
-              <Link to="/products" className="view-all" onClick={closeAllMenus}>
+              <Link
+                to="/products"
+                className="view-all"
+                onClick={closeAllMenus}
+              >
                 View All Products
               </Link>
             </div>
           )}
-        </div>
-      </div>
+        </li>
+      </ul>
 
       {/* RIGHT SIDE */}
       <div className="navbar-right">
+        {/* SEARCH */}
         <form className="navbar-search" onSubmit={handleSearch}>
           <input
             type="text"
-            placeholder="Search product"
+            placeholder="Search product..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
@@ -139,11 +179,20 @@ const Navbar = () => {
           </button>
         </form>
 
-        <Link to="/cart" className="cart-btn" onClick={closeAllMenus} aria-label="Cart">
-          <span className="material-symbols-outlined cart-icon">shopping_bag</span>
-          {cartCount > 0 && <span className="cart-count">{cartCount}</span>}
+        {/* SHOPPING BAG */}
+        <Link
+          to="/cart"
+          className="cart-btn"
+          onClick={closeAllMenus}
+          aria-label="Shopping Bag"
+        >
+          <span className="material-symbols-outlined">shopping_bag</span>
+          {cartCount > 0 && (
+            <span className="cart-count">{cartCount}</span>
+          )}
         </Link>
 
+        {/* PROFILE */}
         <div className="profile-wrapper">
           <button
             type="button"
@@ -163,27 +212,45 @@ const Navbar = () => {
                 </div>
                 <div>
                   <h3>Welcome</h3>
-                  <p>Guest user</p>
+                  <p>Guest User</p>
                 </div>
               </div>
+
               <div className="profile-content">
-                <p>Sign in to manage your orders, wishlist and personal information.</p>
-                <Link to="/login" className="login-btn" onClick={closeAllMenus}>
+                <Link
+                  to="/login"
+                  className="login-btn"
+                  onClick={closeAllMenus}
+                >
                   Login / Sign In
                 </Link>
-                <Link to="/register" className="register-btn" onClick={closeAllMenus}>
+
+                <Link
+                  to="/register"
+                  className="register-btn"
+                  onClick={closeAllMenus}
+                >
                   Create New Account
                 </Link>
               </div>
+
               <div className="profile-footer">
-                <Link to="/cart" onClick={closeAllMenus}>
-                  Track My Orders →
+                <Link
+                  to="/cart"
+                  onClick={closeAllMenus}
+                  className="track-order"
+                >
+                  Track My Orders
+                  <span className="track-arrow">→</span><span className="material-symbols-outlined">
+                    add_shopping_cart
+                  </span>
                 </Link>
               </div>
             </div>
           )}
         </div>
 
+        {/* MOBILE MENU */}
         <button
           type="button"
           className="menu-toggle"
@@ -194,11 +261,11 @@ const Navbar = () => {
           aria-label="Toggle navigation menu"
           aria-expanded={menuOpen}
         >
-          {menuOpen ? "✕" : "☰"}
+          {menuOpen ? "X" : "☰"}
         </button>
       </div>
     </nav>
   );
-};
+}
 
 export default Navbar;
